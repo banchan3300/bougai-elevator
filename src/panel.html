@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>妨害パネル</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#170f10;color:#f6e9dc;font:15px/1.5 "Yu Gothic UI","Meiryo",sans-serif}
+button,input,select{font:inherit;color:inherit;border:1px solid #74584f;background:#2a1b1c;border-radius:6px;min-height:40px;padding:4px 10px}
+button{cursor:pointer}button:hover{background:#4a2b2b}:focus-visible{outline:3px solid #ecd9b8}
+header{background:#a31217;padding:12px 16px}header b{font-size:20px;display:block}
+.vr{display:grid;grid-template-columns:8em 1fr 3.5em;gap:10px;align-items:center;margin:10px 0}.vr input{width:100%;margin:0}.vr output{text-align:right}
+section{padding:14px 16px;border-top:1px solid #4a3532}h2{font-size:17px;margin:0 0 8px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.g button{text-align:left;min-height:54px;font-weight:700;line-height:1.3}.g small{display:block;font-weight:400;color:#cdb8aa}
+.good{background:#1d4d42!important}
+.r{display:grid;grid-template-columns:128px 1fr 1.5fr 40px;gap:6px;margin-bottom:6px}.r button{padding:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:180px}
+p{margin:6px 0;color:#cdb8aa;font-size:14px}#log{max-height:180px;overflow:auto;font-size:14px}#log div{border-top:1px solid #3a2826;padding:3px 0}
+</style></head><body>
+<header><b id="st">ゲームを待っています</b><span id="info">少し待ってください</span></header>
+<section id="us"><div class="row"><span id="uv"></span><button id="uc">更新を確かめる</button><button id="un" class="main" hidden>今すぐ更新して開き直す</button></div><p id="ut"></p><p id="ur" hidden></p></section>
+<section><h2>ボタンで試す</h2><div class="g" id="fx"></div></section>
+<section id="cs-sec"><h2>キャラ追加</h2>
+<div id="clist"></div>
+<details id="ed"><summary>新しいキャラを追加する</summary>
+<div class="f"><label for="cn">名前（頭の上に出ます）</label><input id="cn" maxlength="20" autocomplete="off">
+<label for="cr">役</label><select id="cr"><option value="human">助ける人（乗せると1人救助）</option><option value="monster">化け物（走ってくる）</option><option value="fake">偽物（近づくと変身する）</option></select>
+<label for="ch">背の高さ　<output id="cho">1.7m</output></label><input id="ch" type="range" min="0.9" max="2.5" step="0.1" value="1.7"></div>
+<div class="imgs" id="imgs"></div>
+<p id="imsg">絵は1枚目だけでも動きます。背景が透明か、1色ならきれいに抜けます。</p>
+<label class="ck"><input type="checkbox" id="ctag" checked>頭の上に名前を出す</label>
+<label class="ck"><input type="checkbox" id="cok">自分で作った絵か、使う許可をもらった絵です。人をもとにしたキャラは、本人のOKももらいました</label>
+<div class="row"><button id="csave">保存する</button><button id="ccancel">やめる</button></div></details></section>
+<style>
+summary{cursor:pointer;min-height:40px;padding:8px 0;font-weight:700}.f{display:grid;gap:4px;margin-bottom:10px}.f label{margin-top:6px;font-size:14px}textarea{font:inherit;color:inherit;background:#2a1b1c;border:1px solid #74584f;border-radius:6px;padding:8px;width:100%}
+.imgs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.imgs label{display:block;border:1px dashed #74584f;border-radius:6px;padding:6px;text-align:center;font-size:13px;cursor:pointer;background:#2a1b1c}.imgs canvas{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#4b3d3a;margin-bottom:4px}.imgs input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.ck{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px}.ck input{min-height:0;width:20px;height:20px;flex:none}
+.gg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;padding:6px 10px;border:1px solid #74584f;border-radius:6px}.gg #gmax{width:110px}.gg #y-base{width:70px}.gg select{flex:1;min-width:150px}#y-each{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;margin:8px 0}#y-each label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}#y-each input{width:80px;min-height:34px;padding:2px 6px}
+.cc{display:grid;grid-template-columns:44px 1fr repeat(4,auto);gap:6px;align-items:center;margin-bottom:6px}.cc img{width:44px;height:56px;object-fit:contain;background:#4b3d3a;border-radius:4px}.cc small{display:block;color:#cdb8aa}
+.cc button{padding-left:8px;padding-right:8px;white-space:nowrap}
+@media(max-width:480px){.imgs{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section><h2>ギフトとつなぐ</h2>
+<div class="row"><label for="uid">TikTok ID　@</label><input id="uid" placeholder="配信する人のID" spellcheck="false" autocomplete="off"><button id="conn">つなぐ</button></div>
+<p id="cs">IDを入れて「つなぐ」を押します。配信の前に押しても、始まると自動でつながります。</p>
+<div class="row"><button id="t1">バラを試す</button><button id="t100">折り鶴を試す</button><button id="t1000">銀河を試す</button><button id="ttap">100タップを試す</button></div></section>
+<section><h2>どのギフトで何が起きるか</h2><p>決めたギフトが届くと起きます。ギフトの所を押すと、ほかのギフトに変えられます。同じギフトに2つ以上つけると、全部起きます。</p>
+<div class="row"><button id="gadd" class="main">ギフトを選んで追加</button><button id="gget">公式から取り直す</button></div><p id="gt"></p><div class="gg"><label class="ck"><input type="checkbox" id="gon">みんなでためるゲージ</label><label for="gmax">タップ（いいね）が</label><input id="gmax" type="number" min="1" max="999999"><label for="gfx">回で</label><select id="gfx"></select><label class="nb" id="ghl">大群の数（体）<input id="ghn" type="number" min="1" max="30"></label></div><div id="rules"></div>
+<div class="row"><button id="add">コインやフォローの決まりを足す</button><button id="def">最初の決まりに戻す</button></div></section>
+<section><h2>ギフトをくれた人の名前</h2><p>ギフトやフォローが届くと、ゲーム画面の左下に名前を大きく出します。決まりのないギフトでも出ます。</p>
+<div class="gg"><label class="ck"><input type="checkbox" id="w-on">名前を大きく出す</label><label class="ck"><input type="checkbox" id="w-tag">出てきた化け物の頭の上にも出す</label><label for="w-sec">出す時間</label><input id="w-sec" type="number" min="1" max="15"><span>秒</span><button id="w-try">試す</button></div></section>
+<section><h2>階の引き継ぎ</h2><p>負けたときや、アプリを開き直したときに、最後にいた階の続きから始められます。</p>
+<div class="gg"><label class="ck"><input type="checkbox" id="k-on">前の階の続きから始める</label><button id="k-reset">50階からに戻す</button></div><p id="k-info"></p><p>1階に着いたときと、「最初からやり直し」が起きたときは、50階からに戻ります。助けた人の数は引き継ぎません。</p></section>
+<section><h2>音の大きさ</h2><p>ゲームの音を、BGMと効果音（SE）で別々に変えられます。遊んでいる間もすぐ変わります。</p>
+<div class="vr"><label for="v-bgm">BGM</label><input id="v-bgm" type="range" min="0" max="150" step="5" value="100"><output id="v-bgmo" for="v-bgm">100%</output></div>
+<div class="vr"><label for="v-se">効果音（SE）</label><input id="v-se" type="range" min="0" max="150" step="5" value="100"><output id="v-seo" for="v-se">100%</output></div>
+<div class="row"><button id="v-reset">元の大きさに戻す</button></div><p>100%が元の大きさ、0%で消えます。足音や扉の音も効果音です。小さくしすぎると、化け物の近づく音が聞こえにくくなります。</p></section>
+<section><h2>同時に出てくる敵の数</h2><p>ギフトで出る敵が、1つの階に何体まで一緒に出るかを決めます。あふれた分は次の階に回ります。「化け物の大群」の数をこれより多くすると、何階かに分かれて出ます。</p>
+<div class="gg"><label for="c-max">1つの階で最大</label><input id="c-max" type="number" min="1" max="30"><span>体</span></div><p>最初は3体です。多くするほど難しくなり、パソコンによっては画面が重くなります。</p></section>
+<section><h2>「扉がまた開く」の回数</h2><p>ギフトがたくさん届いても、1つの階で開き直すのはこの数までです。残りは次の階に回ります。</p>
+<div class="gg"><label for="d-max">1つの階で最大</label><input id="d-max" type="number" min="1" max="10"><span>回</span></div><p id="d-info"></p></section>
+<section><h2>ランダムイベント：扉のこじ開け</h2><p>閉めた扉を、化け物がときどきこじ開けにきます。「閉」を連打して押し返します。下の階へ行くほど起きやすくなります。連打の数は化け物の種類で変わります。ギフトで必ず起こしたいときは、上の決まりで「扉のこじ開け」を選びます（「使う」をオフにしても、ギフトの分は起きます）。</p>
+<div class="gg"><label class="ck"><input type="checkbox" id="y-on">使う</label><label for="y-rate">起きやすさ</label><select id="y-rate"><option value="low">少なめ</option><option value="mid">ふつう</option><option value="high">多め</option></select><label for="y-base">ふつうの化け物の連打</label><input id="y-base" type="number" min="1" max="100"><span>回</span><label for="y-add">最中にギフトの化け物が来たら 1体につき＋</label><input id="y-add" type="number" min="0" max="100"><span>回</span><button id="y-try">次に閉めたとき試す</button></div><p id="y-info"></p><details id="y-more"><summary>化け物ごとに連打の数を決める</summary><p>空らんは、うすい数字のとおり自動で決まります。数を入れると、その化け物だけその回数になります（1〜100）。</p><div id="y-each"></div><div class="row"><button id="y-clear">全部、自動に戻す</button></div></details></section>
+<section><h2>ギフト表（配信画面に出す）</h2><p>上の決まりから自動で作ります。決まりを変えると、表もすぐ変わります。</p>
+<iframe id="bv" title="ギフト表の見本" src="/board"></iframe>
+<div class="row"><input id="burl" readonly aria-label="ギフト表のURL"><button id="bcopy">URLをコピー</button><a id="bopen" href="/board" target="_blank" rel="noopener">開く</a></div>
+<div class="bs"><label>動き<select id="b-speed"><option value="0">止めて並べる</option><option value="20">ゆっくり流す</option><option value="35">流す</option><option value="60">速く流す</option></select></label><label>段の数<select id="b-rows"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>大きさ<select id="b-w"><option value="120">小</option><option value="160">中</option><option value="210">大</option><option value="280">特大</option></select></label><label>色<select id="b-theme"><option value="red">ホラー赤</option><option value="dark">黒</option><option value="pink">ピンク</option><option value="blue">青</option></select></label><label>背景<select id="b-bg"><option value="">すける</option><option value="green">緑（クロマキー）</option><option value="black">黒</option></select></label></div>
+<label class="ck"><input type="checkbox" id="b-coin">「コイン以上」の決まりも出す</label><label class="ck"><input type="checkbox" id="b-dia">コイン数を出す</label><label class="ck"><input type="checkbox" id="b-gauge">ゲージも出す</label>
+<p>LIVE Studioの「ソースを追加」→「リンク」に、このURLを入れます（幅1080、高さ400くらい）。このアプリを開いている間だけ動きます。</p></section>
+<section><h2>きろく</h2><div class="row"><button id="zero">死亡・生還の数を0にする</button><button id="stop">待ちを全部消す</button></div><div id="log"></div></section>
+<dialog id="pick"><div class="ph"><b>ギフトを選ぶ</b><button id="px">閉じる</button></div>
+<div class="row"><input id="pq" placeholder="名前かコイン数で探す" aria-label="ギフトを探す" autocomplete="off"><select id="pc" aria-label="コイン数でしぼる"><option value="0-99999999">全部</option><option value="1-9">1〜9コイン</option><option value="10-98">10〜98コイン</option><option value="99-499">99〜499コイン</option><option value="500-1999">500〜1999コイン</option><option value="2000-99999999">2000コイン以上</option></select><button id="pr2">公式から取り直す</button></div>
+<p id="pn"></p><p id="pe"></p><div id="pg"></div></dialog>
+<style>
+#us{border-top:0;padding-block:8px}#us p{margin:4px 0 0;white-space:pre-line}#ur{color:#9fe0c8!important}
+#bv{color-scheme:light;width:100%;height:230px;border:1px solid #74584f;border-radius:6px;background:repeating-conic-gradient(#3a3231 0 25%,#2a2423 0 50%) 0/24px 24px;margin-bottom:8px}.row a{display:inline-flex;align-items:center;min-height:40px;padding:4px 14px;border:1px solid #74584f;border-radius:6px;background:#2a1b1c;color:inherit;text-decoration:none}.bs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}.bs label{display:grid;font-size:14px;gap:2px}.bd{font-size:14px;margin-top:4px}.bd summary{min-height:0;padding:4px 0;font-weight:400;color:#cdb8aa}.bd .row input[type=text]{min-width:0}.pv{width:80px;height:50px;object-fit:cover;border-radius:4px}.pl{display:inline-flex;align-items:center;min-height:36px;padding:2px 10px;border:1px solid #74584f;border-radius:6px;background:#2a1b1c;cursor:pointer}.pl input{position:absolute;opacity:0;width:1px;height:1px;min-width:0!important}.bd .row{margin-bottom:6px}.bd .em{flex:0 0 76px!important;text-align:center}
+.main{background:#a31217}.ru{border:1px solid #4a3532;border-radius:6px;padding:8px;margin-bottom:8px}.ru.off{opacity:.5}.gh{margin:14px 0 8px;padding:4px 10px;font-size:16px;background:#a31217;border-radius:4px}.gh.good{background:#1d6b57}.ru .r{margin:0}
+.su{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px;font-size:14px}.su .ck{margin:0;align-items:center}.nb{display:flex;align-items:center;gap:5px}.nb input{width:66px;min-height:34px;padding:2px 6px}.su .pi{flex-basis:100%}.su button{min-height:34px;margin-left:auto}
+.gb{display:grid;grid-template-columns:32px 1fr;column-gap:6px;text-align:left;align-items:center;padding:2px 6px!important;line-height:1.2}.gb img{width:32px;height:32px;grid-row:1/3;object-fit:contain}.gb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gb small{color:#cdb8aa}
+dialog{width:min(96vw,900px);height:92vh;background:#170f10;color:inherit;border:2px solid #74584f;border-radius:8px;padding:12px}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
+.ph{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}#pg{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;align-content:start;grid-auto-rows:max-content}#pe:empty{display:none}
+.gi{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;line-height:1.25;font-size:13px}.gi img{width:52px;height:52px;object-fit:contain}.gi small{color:#e8c48a}.gi em{position:absolute;top:3px;right:3px;background:#1d6b57;font-style:normal;font-size:11px;padding:0 4px;border-radius:3px}
+</style>
+<script>
+const $=i=>document.getElementById(i),KEY=location.pathname.slice(1);
+const FX=[['monster','化け物','1体、走ってくる'],['horde','化け物の大群','数を決められる'],['runner','全力ダッシュ','足の速い化け物'],['giant','天井の大男','次の空いた階に出る'],['mimic','偽物','人に化けて来る'],['swap','すりかえ','次の人が偽物になる'],['jam','「閉」が押せない','1.5秒'],['jamlong','「閉」が長く押せない','3秒・ほぼ負け'],['triple','3回押さないと閉まらない','次に閉めるとき'],['slow','扉ゆっくり','12秒'],['pry','扉のこじ開け','次に閉めたとき・連打'],['reopen','扉がまた開く','次に閉めたとき'],['snap','勝手に閉まる','次に開いたとき'],['fast','倍速','12秒'],['dark','停電','6秒'],['flip','さかさま','8秒'],['steal','1人消える','助けた人が減る'],['up','5階もどる',''],['more','階を増やす','100階ふえる'],['restart','最初からやり直し','50階へ'],['human','人が来る','救済',1],['barrier','バリア','救済・10秒',1],['help','連打を手伝う','救済・こじ開けの連打を減らす',1],['clean','おふだ','救済・全部消す',1]];
+const name=id=>{const f=FX.find(f=>f[0]===id)||VAR.find(f=>f[0]===id);if(f)return f;if(id==='charany')return [id,'だれか登場'];const c=chars.find(c=>'char:'+c.id===id);return c?[id,c.name,'',c.role==='human']:[id,'（消したキャラ）']};
+// ギフト表に出す名前。追加したキャラは「○○登場」
+const hmax=v=>Math.min(30,Math.max(1,Math.floor(v)||3));
+const rname=r=>r[2]==='horde'&&hmax(opt(r).sec)!==3?'化け物の大群 '+hmax(opt(r).sec)+'体':r[2]==='help'?'連打−'+(opt(r).sec||5)+'回':r[2]==='more'?(opt(r).sec||100)+'階ふえる':r[2]==='pry'&&opt(r).sec?'扉のこじ開け '+opt(r).sec+'回':tname(r[2]);
+const tname=id=>chars.some(c=>'char:'+c.id===id)?name(id)[1]+'登場':name(id)[1];
+const DEF=()=>[['5586','ハート',199,'clean'],['5655','バラ',1,'reopen'],['5487','フィンガーハート',5,'monster'],['8913','ローザ',10,'charany'],['5658','香水',20,'triple'],['5879','ドーナッツ',30,'jam'],['5659','折り鶴',99,'horde'],['5509','サングラス',199,'giant'],['7168','マネーガン',500,'up'],['11046','銀河',1000,'restart']].map(([id,n,c,fx])=>['gift',id,fx,{n,c}]).concat([['like',300,'human'],['follow','','barrier']]);
+// 前の版の最初の決まり（コイン数）。変えていない人だけ、ギフトの決まりに入れ替える
+const OLD='coin:1:reopen,coin:5:monster,coin:10:charany,coin:20:triple,coin:30:jam,coin:99:horde,coin:199:giant,coin:500:up,coin:1000:restart,like:300:human,follow::barrier';
+const isOld=l=>l.every(r=>!Object.keys(r[3]||{}).length)&&l.map(r=>r.slice(0,3).join(':')).join()===OLD;
+const GA=()=>({on:true,max:500,fx:'horde',by:'tap'});
+const PR=()=>({on:true,base:10,rate:'mid',add:2,each:{}});
+// 化け物の力（engine.js の POWER と同じ。test_sim.mjs で照らし合わせる）
+const KIND=[['zombie','よろよろゾンビ',.7],['crawler','はいずり',.7],['mimic','偽物',.8],['anomaly','白い人',1],['red-woman','赤い服の女',1],['mirror-face','顔なしスーツ',1],['sack-head','袋かぶり',1.2],['back-bent','そりかえり',1.2],['split-face','顔われ',1.3],['moth-host','ガの怪物',1.3],['runner','全力ダッシュ',1.3],['many-eyes','目だらけ',1.5],['hasshaku','帽子の女',1.5],['long-arms','長い腕',2]];
+const eachOf=e=>Object.fromEntries(Object.entries(e&&typeof e==='object'?e:{}).map(([k,n])=>[k,Math.min(100,Math.floor(Number(n))||0)]).filter(x=>x[1]>0)),eachKey=e=>Object.keys(e).sort().map(k=>k+'='+e[k]).join(',');
+const padd=v=>v===''||v==null||!(Number(v)>=0)?2:Math.min(100,Math.floor(Number(v)));
+const WH=()=>({on:true,tag:true,sec:4}),short=s=>[...String(s||'だれか')].slice(0,20).join('');
+const vmax=v=>v==null||isNaN(v)?100:Math.min(150,Math.max(0,Math.round(v)));
+const cmax=v=>Math.min(30,Math.max(1,Math.floor(v)||3));
+const dmax=v=>Math.min(10,Math.max(1,Math.floor(v)||1)),DR=()=>({max:1});
+const BD=()=>({speed:35,rows:3,w:210,theme:'red',bg:'',coin:true,dia:false,gauge:true});
+let hitN=0,hitK=[],sentB='';
+let cfg={uid:'',rules:DEF(),gauge:GA(),pry:PR(),door:DR(),who:WH(),keep:{on:false,floor:0},board:BD()},pend=[],playing=false,seq=0,want=false,likes=0,busy=false,cerr=0,gn=0;
+const api=async(p,b)=>{const r=await fetch(p,{method:b===undefined?'GET':'POST',headers:{'X-Key':KEY},body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw Error(r.status);return r.json()};
+// 1つずつ順番に保存する。保存中に変わったら、終わってからもう一度
+let saving=false,again=false;const save=async()=>{again=true;if(saving)return;saving=true;while(again){again=false;try{await api('/cfg',cfg)}catch{log('設定を保存できませんでした')}}saving=false};
+function log(s){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('ja-JP')+'　'+s;$('log').prepend(d);while($('log').children.length>100)$('log').lastChild.remove()}
+// 数えられるもの（化け物と「連打を手伝う」）は、まとめ投げの数 N を1つにまとめて送る
+const many=id=>['monster','horde','runner','giant','mimic','charany','help'].includes(id)||/^(m|char):/.test(id);
+function push(id,who,sec,time,n=1){const f=name(id);if(many(id)){const same=pend.filter(p=>p.ID===id&&p.Sec===(sec||0)),by=who&&who.endsWith('さん')&&cfg.who.tag?who.slice(0,-2):'',q=same.find(p=>p.By===by)||(same.length>=10?same.at(-1):null);if(q){q.N=Math.min(5000,q.N+n);return}}if(pend.length>=200||pend.filter(p=>p.ID===id).length>=(['reopen','snap','triple','pry'].includes(id)?3:10))return;pend[id==='help'?'unshift':'push']({ID:id,Text:cfg.who.on&&who&&who.endsWith('さん')?'':(who?who+' → ':'')+f[1]+'！',Good:!!f[3],Sec:sec||0,Time:time||0,N:n,By:who&&who.endsWith('さん')&&cfg.who.tag?who.slice(0,-2):''})}
+function say(who,text,n,img){if(cfg.who.on)api('/say',{Name:who,Text:text,N:n,Img:/^https:/.test(img||'')?img:'',Sec:cfg.who.sec}).catch(()=>{})}
+for(const f of [...FX.filter(f=>f[3]),...FX.filter(f=>!f[3])]){const b=document.createElement('button');b.dataset.id=f[0];b.textContent=f[1];if(f[3])b.className='good';const s=document.createElement('small');s.textContent=f[2];b.append(s);b.onclick=()=>push(f[0]);$('fx').append(b)}
+// 決まり: [きっかけ, 数・名前・ギフトID, 起きること, {every,times,sec,off,n,c,img}]
+let gifts=new Map(),pickFor=null;const acc=new Map();
+const SEC={jam:1.5,jamlong:3,slow:12,fast:12,dark:6,flip:8,barrier:10};
+const opt=r=>r[3]&&typeof r[3]==='object'?r[3]:(r[3]={});
+const ginfo=r=>{const o=opt(r),x=gifts.get(String(r[1]));return x||{name:o.n||'ギフト',coins:o.c||0,image:o.img||''}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const pic=u=>{const i=new Image();i.alt='';i.loading='lazy';i.referrerPolicy='no-referrer';if(/^https:\/\//.test(u||''))i.src=u;i.onerror=()=>i.removeAttribute('src');return i};
+// 扉のこじ開け：クリック数と時間。空なら自動（化け物ごとの数、1回につき0.35秒）
+function prybox(o){const n=el('small','pi'),mk=(k,label,max,step)=>{const l=el('label','nb',label),i=el('input');i.type='number';i.min=1;i.max=max;i.step=step;i.placeholder='自動';i.value=o[k]||'';i.onchange=()=>{const v=Number(i.value);if(v>0)o[k]=Math.min(max,Math.max(1,step===1?Math.floor(v):Math.round(v*10)/10));else delete o[k];i.value=o[k]||'';save();info()};l.append(i);return l};
+ const info=()=>{const s=o.sec,t=o.time||(s?Math.max(2.5,s*.35):0),p=s/t;n.textContent=s?s+'回を約'+Math.round(t*10)/10+'秒で（1秒に'+Math.round(p*10)/10+'回）'+(p>10?' ほぼ無理':p>7?' かなりきつい':p>4.5?' きつめ':''):t?'回数は化け物ごと、時間は'+t+'秒':'回数も時間も化け物ごとの自動'};info();return [mk('sec','クリック数',500,1),mk('time','時間（秒）',180,.5),n]}
+function numbox(o,k,label,def,min,max,step){const l=el('label','nb',label),i=el('input');i.type='number';i.min=min;i.max=max;i.step=step||1;i.value=o[k]||def;i.onchange=()=>{let v=Number(i.value);if(!(v>0))v=def;v=Math.min(max,Math.max(min,v));if(!step)v=Math.floor(v);o[k]=v;i.value=v;save()};l.append(i);return l}
+function draw(){
+ $('gon').checked=cfg.gauge.on;$('gmax').value=cfg.gauge.max;$('ghn').value=hmax(cfg.gauge.n);$('ghl').style.display=cfg.gauge.fx==='horde'?'':'none';$('gfx').replaceChildren();options($('gfx'),cfg.gauge.fx);
+ const cards=cfg.rules.map((r,i)=>{
+  const o=opt(r),d=el('div','ru'+(o.off?' off':'')),top=el('div','r'),k=el('select');
+  for(const [v,t] of [['gift','ギフトを選ぶ'],['coin','コイン以上'],['name','ギフト名'],['like','いいね何回'],['follow','フォロー']])k.add(new Option(t,v));k.value=r[0];k.ariaLabel='きっかけ';
+  let v;
+  if(r[0]==='gift'){v=el('button','gb');const x=ginfo(r);if(r[1]){v.append(pic(x.image),el('span','',x.name),el('small','',x.coins+'コイン'))}else v.textContent='ここを押して選ぶ';v.onclick=()=>openPick(r)}
+  else{v=el('input');v.value=r[1];v.disabled=r[0]==='follow';v.ariaLabel='数または名前';v.onchange=()=>{r[1]=v.value.trim();save();draw()}}
+  const e=el('select');options(e,r[2]);e.ariaLabel='起きること';e.onchange=()=>{r[2]=e.value;delete o.sec;delete o.time;save();draw()};
+  const x=el('button','','×');x.ariaLabel='この決まりを消す';x.onclick=()=>{cfg.rules.splice(i,1);save();draw()};
+  k.onchange=()=>{r[0]=k.value;r[1]={gift:'',coin:1,name:'',like:300,follow:''}[k.value];save();draw();if(k.value==='gift')openPick(r)};
+  top.append(k,v,e,x);
+  const sub=el('div','su'),on=el('label','ck'),c=el('input');c.type='checkbox';c.checked=!o.off;c.onchange=()=>{o.off=!c.checked;save();draw()};on.append(c,'使う');sub.append(on);
+  if(r[0]!=='like'&&r[0]!=='follow')sub.append(numbox(o,'every','何個ごと',1,1,9999));
+  sub.append(numbox(o,'times',r[2]==='reopen'?'開き直す回数':'回数',1,1,10));if(r[2]==='help')sub.append(numbox(o,'sec','減らす連打の数',5,1,100));if(r[2]==='horde')sub.append(numbox(o,'sec','大群の数（体）',3,1,30));if(r[2]==='more')sub.append(numbox(o,'sec','増やす階の数',100,1,500));if(r[2]==='pry')sub.append(...prybox(o));if(SEC[r[2]])sub.append(numbox(o,'sec','秒',SEC[r[2]],.5,60,.5));
+  const t=el('button','','試す');t.onclick=()=>fire(r,'テストさん',1);sub.append(t);
+  const bd=el('details','bd'),bs=el('summary','','ギフト表での見え方'),br=el('div','row'),em=el('input','em'),nt=el('input'),bh=el('label','ck'),bc=el('input');
+  em.type=nt.type='text';em.maxLength=8;em.value=o.emoji||'';em.placeholder='絵文字';em.ariaLabel='絵文字';em.onchange=()=>{o.emoji=em.value.trim();save()};nt.maxLength=24;nt.value=o.title||'';nt.placeholder=rname(r);nt.ariaLabel='表に出す名前';nt.onchange=()=>{o.title=nt.value.trim();save()};
+  bc.type='checkbox';bc.checked=!o.hide;bc.onchange=()=>{o.hide=!bc.checked;save()};bh.append(bc,'表に出す');br.append(em,nt,bh);
+  const pr=el('div','row'),pi=el('img','pv'),pl=el('label','pl',o.pic?'絵を入れ替える':'自分の絵にする'),pf=el('input');pi.alt='';const now=o.pic?'/fxpic/'+o.pic:gamePic(r[2]);if(now)pi.src=now;else pi.hidden=true;
+  pf.type='file';pf.accept='image/*';pf.onchange=async()=>{try{const u=URL.createObjectURL(pf.files[0]),im=new Image();im.src=u;await im.decode();URL.revokeObjectURL(u);const c=document.createElement('canvas');c.width=640;c.height=400;const k=Math.max(640/im.width,400/im.height),g=c.getContext('2d');g.fillStyle='#120c0d';g.fillRect(0,0,640,400);g.imageSmoothingQuality='high';g.drawImage(im,320-im.width*k/2,Math.min(0,(400-im.height*k)*.3),im.width*k,im.height*k);o.pic=await api('/pic',{Data:c.toDataURL('image/jpeg',.9)});save();draw()}catch{pl.firstChild.textContent='読めませんでした'}};pl.append(pf);
+  pr.append(pi,pl);if(o.pic||o.emoji){const u=el('button','','ゲームの絵に戻す');u.onclick=()=>{delete o.pic;delete o.emoji;save();draw()};pr.append(u)}
+  bd.append(bs,br,pr);bd.open=opened.has(r);bd.ontoggle=()=>bd.open?opened.add(r):opened.delete(r);
+  d.append(top,sub,bd);return d});
+ // 救済と妨害に分けて、コイン数の安い順に並べる（保存している順番は変えない）
+ const ix=cfg.rules.map((r,i)=>i).sort((a,b)=>rcoin(cfg.rules[a])-rcoin(cfg.rules[b])),part=(t,g)=>{const l=ix.filter(i=>isGood(cfg.rules[i])===g);return l.length?[el('h3',g?'gh good':'gh',t),...l.map(i=>cards[i])]:[]};
+ $('rules').replaceChildren(...part('救済',true),...part('妨害',false));
+}
+const isGood=r=>!!name(r[2])[3];
+const rcoin=r=>r[0]==='follow'?2e9:r[0]==='like'?1e9:r[0]==='coin'?(Number(r[1])||0)+.5:r[0]==='gift'?Number(ginfo(r).coins)||0:[...gifts.values()].find(g=>g.name===r[1]||g.en===r[1])?.coins||0;
+// ---- ギフト表 ----
+const opened=new WeakSet();
+const EMO={monster:'👹',horde:'👹',runner:'🏃',giant:'🪚',mimic:'🎭',swap:'🔄',jam:'✋',jamlong:'🔒',triple:'👆',slow:'🐢',pry:'💪',reopen:'🚪',snap:'🚪',fast:'⚡',dark:'🌑',flip:'🙃',steal:'👻',up:'⏫',more:'🏢',restart:'💀',human:'🙋',barrier:'🛡️',help:'🤝',clean:'🧿',charany:'🎲','m:hasshaku':'👒','m:zombie':'🧟','m:red-woman':'💃','m:anomaly':'👽','m:sack-head':'🎃','m:split-face':'😱','m:mirror-face':'🕴️','m:many-eyes':'👁️','m:long-arms':'💪','m:back-bent':'🤸','m:moth-host':'🦋','m:crawler':'🦎'};
+let picRev='',picSet=new Set(),picBusy=false;const pid=id=>id.replaceAll(':','_');
+const setPics=v=>{picRev=v.rev;picSet=new Set(v.names)};
+const gamePic=id=>picSet.has(pid(id))?'/fxpic/'+pid(id)+'?r='+encodeURIComponent(picRev):'';
+const thumbs=new Map();
+function thumb(c){const t=thumbs.get(c.id);if(t!==undefined)return t;thumbs.set(c.id,'');const i=new Image();i.onload=()=>{const k=Math.min(1,150/i.width,150/i.height),v=document.createElement('canvas');v.width=Math.max(1,i.width*k);v.height=Math.max(1,i.height*k);v.getContext('2d').drawImage(i,0,0,v.width,v.height);thumbs.set(c.id,v.toDataURL('image/png'))};i.src=c.imgs.stand;return ''}
+const rkey=r=>r[0]+':'+r[1];
+function boardData(){
+ const b=cfg.board,m=new Map();
+ for(const r of cfg.rules){
+  const o=opt(r);if(o.off||o.hide||(r[0]==='coin'&&!b.coin)||(r[0]!=='follow'&&!r[1]))continue;
+  const f=name(r[2]),ch=chars.find(c=>'char:'+c.id===r[2]);if(r[2].startsWith('char:')&&(!ch||!ch.on))continue;
+  const ti=(o.title||rname(r))+((o.times||1)>1?'×'+o.times:''),old=m.get(rkey(r));if(old){old.title+='＋'+ti;old.good&&=!!f[3];continue}
+  const x=r[0]==='gift'?ginfo(r):r[0]==='name'?[...gifts.values()].find(g=>g.name===r[1]||g.en===r[1]):null,c=r[0]==='coin'?Number(r[1]):x?.coins||0;
+  m.set(rkey(r),{k:rkey(r),title:ti,good:!!f[3],emoji:o.emoji||EMO[r[2]]||'👤',pic:o.pic?'/fxpic/'+o.pic:o.emoji?'':gamePic(r[2])||(ch?thumb(ch):''),icon:x?.image||'',gift:r[0]==='coin'?r[1]+'〜\nコイン':r[0]==='like'?'いいね\n'+r[1]+'回':r[0]==='follow'?'フォロー':x?.name||String(r[1]),dia:b.dia&&x?c:0,need:(o.every||1)>1?o.every+'個で':'',s:rcoin(r)})}
+ const g=cfg.gauge;
+ return {tiles:[...m.values()].sort((x,y)=>y.good-x.good||x.s-y.s),set:{speed:b.speed,rows:b.rows,w:b.w,theme:b.theme,bg:b.bg},gauge:{on:!!(g.on&&b.gauge),n:gn,max:g.max,text:'タップ '+gn+' / '+g.max+' で '+name(g.fx)[1]},hit:{n:hitN,k:hitK}}}
+async function syncBoard(){const j=boardData(),s=JSON.stringify(j);if(s===sentB)return;try{await api('/setboard',j);sentB=s}catch{}}
+function hitTile(...rs){hitN++;hitK=rs.map(rkey)}
+function drawEach(){const p=cfg.pry,l=[...KIND,...chars.filter(c=>c.role!=='human').map(c=>['char:'+c.id,c.name+'（追加したキャラ）',1])];
+ $('y-each').replaceChildren(...l.map(([k,n,w])=>{const b=el('label','',n),i=el('input');i.type='number';i.min=1;i.max=100;i.placeholder=Math.max(1,Math.round(p.base*w));i.value=p.each[k]||'';i.onchange=()=>{const v=Math.floor(Number(i.value));if(v>0)p.each[k]=Math.min(100,v);else delete p.each[k];i.value=p.each[k]||'';save();drawInfo()};b.append(i);return b}))}
+$('y-clear').onclick=()=>{cfg.pry.each={};save();drawPry()};
+function drawPry(){drawInfo();drawEach()}
+function drawInfo(){const p=cfg.pry,[a,b]={low:[3,25],mid:[5,50],high:[10,80]}[p.rate];$('y-on').checked=p.on;$('y-rate').value=p.rate;$('y-base').value=p.base;$('y-add').value=p.add;
+ $('y-info').textContent=p.on?'起きる割合：50階の近く '+a+'% → 25階 約'+Math.round(a+(b-a)*25/49)+'% → 1階の近く 約'+b+'%。連打：'+KIND.filter(k=>['zombie','long-arms'].includes(k[0])).map(([k,n,w])=>n+' '+(p.each[k]||Math.max(1,Math.round(p.base*w)))+'回').join('、')+'など。'+(p.add?'連打の最中にギフトの化け物が来ると、1体につき'+p.add+'回ほど増えます。連打の多い化け物ほど多く増えます（時間も延びます）。':'連打の最中にギフトの化け物が来ても、回数は増えません。'):'今は起きません。'}
+function drawWho(){const w=cfg.who;$('w-on').checked=w.on;$('w-tag').checked=w.tag;$('w-sec').value=w.sec}
+for(const i of ['w-on','w-tag','w-sec'])$(i).onchange=()=>{cfg.who={on:$('w-on').checked,tag:$('w-tag').checked,sec:Math.min(15,Math.max(1,Math.floor($('w-sec').value)||4))};save();drawWho()};
+$('w-try').onclick=()=>say('テスト','バラ',1,gifts.get('5655')?.image);
+function drawDoor(){$('c-max').value=cmax(cfg.crowd?.max);$('d-max').value=cfg.door.max;$('d-info').textContent='「閉」を押す数は、1つの階で多くて'+(cfg.door.max+1)+'回です（ほかの妨害がないとき）。開いている途中に押しても、開き切ると閉まります。'}
+function drawKeep(){const k=cfg.keep;$('k-on').checked=k.on;$('k-info').textContent=!k.on?'今は、いつも50階から始まります。':playing?'今の階を覚えています（'+(k.floor||50)+'階）。':'次は '+(k.floor||50)+'階から始まります。'}
+const sendKeep=f=>api('/keep',{On:cfg.keep.on,Floor:f}).catch(()=>{});
+$('k-on').onchange=()=>{cfg.keep.on=$('k-on').checked;save();sendKeep(-1);drawKeep()};
+$('k-reset').onclick=()=>{cfg.keep.floor=0;save();sendKeep(0);drawKeep()};
+function drawSound(){for(const k of ['bgm','se']){const v=vmax(cfg.sound?.[k]);$('v-'+k).value=v;$('v-'+k+'o').textContent=v?v+'%':'消音'}}
+for(const k of ['bgm','se']){$('v-'+k).oninput=()=>{cfg.sound={bgm:vmax(cfg.sound?.bgm),se:vmax(cfg.sound?.se),[k]:vmax($('v-'+k).value)};drawSound()};$('v-'+k).onchange=()=>save()}
+$('v-reset').onclick=()=>{cfg.sound={bgm:100,se:100};drawSound();save()};
+$('c-max').onchange=()=>{cfg.crowd={max:cmax($('c-max').value)};$('c-max').value=cfg.crowd.max;save()};
+$('d-max').onchange=()=>{cfg.door={max:dmax($('d-max').value)};save();drawDoor()};
+for(const i of ['y-on','y-rate','y-base','y-add'])$(i).onchange=()=>{cfg.pry={on:$('y-on').checked,rate:$('y-rate').value,base:Math.min(100,Math.max(1,Math.floor($('y-base').value)||10)),add:padd($('y-add').value),each:cfg.pry.each};save();drawPry()};
+$('y-try').onclick=()=>{if(!playing){log('ゲームを始めてから押してください');return}pend.push({ID:'pry',Text:'',Good:false,Sec:0});log('次に扉を閉めると、こじ開けにきます')};
+function drawBoard(){const b=cfg.board;for(const k of ['speed','rows','w','theme','bg'])$('b-'+k).value=String(b[k]);for(const k of ['coin','dia','gauge'])$('b-'+k).checked=!!b[k];$('b-rows').disabled=!b.speed}
+for(const k of ['speed','rows','w'])$('b-'+k).onchange=()=>{cfg.board[k]=Number($('b-'+k).value);save();drawBoard()};
+for(const k of ['theme','bg'])$('b-'+k).onchange=()=>{cfg.board[k]=$('b-'+k).value;save()};
+for(const k of ['coin','dia','gauge'])$('b-'+k).onchange=()=>{cfg.board[k]=$('b-'+k).checked;save()};
+$('burl').value='http://localtest.me:'+location.port+'/board';
+$('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('burl').value);$('bcopy').textContent='コピーしました'}catch{$('burl').select();$('bcopy').textContent='Ctrl+Cでコピー'}setTimeout(()=>$('bcopy').textContent='URLをコピー',1800)};
+function fire(r,who,k){const o=opt(r),n=k*(o.times||1);if(many(r[2]))return push(r[2],who,o.sec,o.time,Math.min(5000,n));for(let i=0;i<Math.min(10,n);i++)push(r[2],who,o.sec,o.time)}
+// みんなでためるゲージ：タップ（いいね）だけでたまる
+function tap(n){
+ if(!cfg.gauge.on||!(n>0))return;gn+=n;let k=0;
+ while(gn>=cfg.gauge.max){gn-=cfg.gauge.max;if(k++<3){push(cfg.gauge.fx,'みんなのタップ',cfg.gauge.fx==='horde'?hmax(cfg.gauge.n):undefined);log('タップがたまった → '+name(cfg.gauge.fx)[1])}}
+}
+function gift(d){
+ const g=String(d.giftName||''),id=String(d.giftId||''),c=Number(d.diamondCount)||0,n=Math.max(1,Number(d.repeatCount)||1),who=short(d.nickname);
+ if(id&&id!=='0'&&!gifts.has(id))gifts.set(id,{id,name:g,coins:c,image:String(d.image||'')});
+ const on=cfg.rules.filter(r=>!opt(r).off),x=gifts.get(id),nm=[g,x?.name,x?.en].filter(Boolean).map(s=>s.normalize('NFKC').toLowerCase());
+ let hit=on.filter(r=>r[0]==='gift'&&id&&String(r[1])===id||r[0]==='name'&&r[1]&&nm.includes(String(r[1]).normalize('NFKC').toLowerCase()));
+ if(!hit.length){const l=on.filter(r=>r[0]==='coin'&&Number(r[1])>0&&c>=Number(r[1])),m=Math.max(...l.map(r=>Number(r[1])));hit=l.filter(r=>Number(r[1])===m)}
+ const show=x?.name||g,did=[];
+ for(const r of hit){const ev=opt(r).every||1,t=(acc.get(r)||0)+n,k=Math.floor(t/ev);acc.set(r,t%ev);if(k){fire(r,who+'さん',k);hitTile(...hit);did.push(['help','more','horde','pry'].includes(r[2])?rname(r):name(r[2])[1])}else did.push(name(r[2])[1]+'まで あと'+(ev-t%ev)+'個')}
+ say(who,(show||'ギフト')+(did.length?' → '+did.join('、'):''),n,x?.image);
+ log(who+'さん　'+show+' ×'+n+'（'+c+'コイン） → '+(did.join('、')||'決まりなし'));
+}
+// ---- ギフトを選ぶ画面 ----
+function openPick(r){pickFor=r;$('pq').value='';$('pick').showModal();grid();if(!gifts.size)fetchGifts()}
+function grid(){
+ const q=$('pq').value.trim().normalize('NFKC').toLowerCase(),[a,b]=$('pc').value.split('-').map(Number);
+ const l=[...gifts.values()].filter(x=>x.coins>=a&&x.coins<=b&&(!q||(x.name+' '+(x.en||'')+' '+x.coins).normalize('NFKC').toLowerCase().includes(q))).sort((x,y)=>x.coins-y.coins||x.name.localeCompare(y.name,'ja'));
+ $('pn').textContent=gifts.size?l.length+'種類'+(l.length>300?'（安い順に300まで表示。名前で探せます）':''):'まだ一覧がありません。「公式から取り直す」を押してください。';
+ $('pg').replaceChildren(...l.slice(0,300).map(x=>{const b=el('button','gi');b.append(pic(x.image),el('span','',x.name),el('small','',x.coins+'コイン'));
+  if(cfg.rules.some(r=>r!==pickFor&&r[0]==='gift'&&String(r[1])===x.id))b.append(el('em','','設定ずみ'));
+  b.onclick=()=>{pickFor[0]='gift';pickFor[1]=x.id;Object.assign(opt(pickFor),{n:x.name,c:x.coins,img:x.image});if(!cfg.rules.includes(pickFor))cfg.rules.unshift(pickFor);save();$('pick').close();draw();if(pickFor[2].startsWith('char:'))log('ギフト表：'+x.name+' → '+tname(pickFor[2]))};return b}));
+}
+function setGifts(f){for(const x of f.list)gifts.set(String(x.id),x);const t=f.updated?'最後に取った日時：'+new Date(f.updated*1000).toLocaleString('ja-JP',{dateStyle:'short',timeStyle:'short'})+'（'+f.list.length+'種類）':'ギフト一覧はまだありません';$('gt').textContent=f.error||t;$('pe').textContent=f.error||''}
+let getting=false;
+async function fetchGifts(){
+ if(getting)return;getting=true;$('gt').textContent=$('pe').textContent='TikTokからギフト一覧を取っています…（最大1分）';
+ try{setGifts(await api('/gifts',{}))}catch{$('gt').textContent=$('pe').textContent='ギフト一覧を取れませんでした。'}
+ getting=false;draw();if($('pick').open)grid();
+}
+$('pq').oninput=$('pc').onchange=grid;$('px').onclick=()=>$('pick').close();$('pr2').onclick=$('gget').onclick=fetchGifts;
+$('gadd').onclick=()=>openPick(['gift','','monster',{}]);
+function onmsg(m){
+ const d=m.data||{};
+ if(m.event==='status'){$('cs').textContent=d.text;log(d.text)}
+ else if(m.event==='log')log(d.text);
+ else if(m.event==='gift')gift(d);
+ else if(m.event==='like'){const a=likes,add=Math.max(0,Math.floor(Number(d.likeCount)||0));likes+=add;tap(add);for(const r of cfg.rules)if(r[0]==='like'&&r[1]>0&&!opt(r).off){const n=Math.floor(likes/r[1])-Math.floor(a/r[1]);if(n){fire(r,'みんなのいいね',Math.min(n,3));hitTile(r);log('いいね → '+name(r[2])[1])}}}
+ else if(m.event==='follow'){const who=short(d.nickname);const fs=cfg.rules.filter(r=>r[0]==='follow'&&!opt(r).off);say(who,['フォロー',fs.map(r=>name(r[2])[1]).join('、')].filter(Boolean).join(' → '),1,'');for(const r of fs){fire(r,who+'さん',1);hitTile(r);log(who+'さん　フォロー → '+name(r[2])[1])}}
+}
+async function poll(){
+ if(!want)return;
+ try{const l=await api('/events?after='+seq);for(const x of l){seq=x.n;onmsg(x.e)}}catch{}
+}
+$('conn').onclick=async()=>{
+ const u=$('uid').value.trim().replace(/^@/,'');
+ if(!want&&!/^[A-Za-z0-9._]{2,30}$/.test(u)){$('cs').textContent='TikTok IDを正しく入れてください（英語・数字・. ・_ ）。';return}
+ try{
+  if(!want){const l=await api('/events?after='+seq);if(l.length)seq=l.at(-1).n;likes=gn=0;cfg.uid=u;save();$('cs').textContent='準備しています…'}
+  await api('/tiktok',{User:want?'':u});want=!want;
+ }catch{$('cs').textContent='本体に伝えられませんでした。開き直してください。';return}
+ $('conn').textContent=want?'切る':'つなぐ';$('uid').disabled=want;if(!want)$('cs').textContent='つないでいません。';
+};
+for(const [i,id,n,c] of [['t1','5655','バラ',1],['t100','5659','折り鶴',99],['t1000','11046','銀河',1000]])$(i).onclick=()=>gift({giftId:id,giftName:n,diamondCount:c,repeatCount:1,nickname:'テスト'});
+$('ttap').onclick=()=>{onmsg({event:'like',data:{likeCount:100}});log('100タップを試しました')};
+$('add').onclick=()=>{cfg.rules.push(['coin',1,'monster']);save();draw()};$('def').onclick=()=>{cfg.rules=DEF();cfg.gauge=GA();save();draw()};
+$('zero').onclick=()=>api('/count',{}).catch(()=>{});$('stop').onclick=()=>{pend=[];log('待ちを消しました')};
+// ---- キャラ追加 ----
+let chars=[],crev='',cur=null;
+const ROLE={human:'助ける人',monster:'化け物',fake:'偽物'},POSE=[['stand','立ち絵（必須）'],['walk1','歩く1'],['walk2','歩く2'],['attack','襲う・変身']];
+const VAR=[['m:hasshaku','帽子の女'],['m:zombie','よろよろゾンビ'],['m:red-woman','赤い服の女'],['m:anomaly','白い人'],['m:sack-head','袋かぶり'],['m:split-face','顔われ'],['m:mirror-face','顔なしスーツ'],['m:many-eyes','目だらけ'],['m:long-arms','長い腕'],['m:back-bent','そりかえり'],['m:moth-host','ガの怪物'],['m:crawler','はいずり']];
+function options(sel,val){
+ const grp=(l,a)=>{if(!a.length)return;const g=document.createElement('optgroup');g.label=l;for(const x of a)g.append(new Option(x[1],x[0]));sel.append(g)};
+ grp('救済',FX.filter(f=>f[3]));grp('妨害',FX.filter(f=>!f[3]));grp('追加したキャラ',[['charany','追加したキャラのだれか（いなければ化け物）'],...chars.map(c=>['char:'+c.id,c.name+(c.on?'':'（オフ）')])]);grp('化け物を選ぶ',VAR);
+ if(![...sel.options].some(o=>o.value===val))sel.append(new Option('（消したキャラ）',val));
+ sel.value=val;
+}
+async function loadChars(){
+ const r=await api('/chars');chars=r.list;crev=r.rev;drawEach();
+ $('clist').replaceChildren(...chars.map(c=>{
+  const d=document.createElement('div');d.className='cc';const i=new Image();i.src=c.imgs.stand;i.alt='';
+  const t=document.createElement('div');t.textContent=c.name;const s=document.createElement('small');s.textContent=ROLE[c.role]+'・'+c.h+'m'+(c.on?'':'・オフ');t.append(s);
+  const mk=(x,f)=>{const b=document.createElement('button');b.textContent=x;b.onclick=f;return b};
+  let arm=0;const del=mk('消す',async()=>{if(!arm){arm=1;del.textContent='本当に消す';setTimeout(()=>{arm=0;del.textContent='消す'},4000);return}await fetch('/chars?id='+c.id,{method:'DELETE',headers:{'X-Key':KEY}});pend=pend.filter(p=>p.ID!=='char:'+c.id);log(c.name+' を消しました');loadChars()});
+  d.append(i,t,mk('出す',()=>push('char:'+c.id)),mk('ギフト表に足す',()=>openPick(['gift','','char:'+c.id,{}])),mk(c.on?'オフ':'オン',async()=>{await api('/chars',{...c,on:!c.on});loadChars()}),del);return d}));
+ draw();api('/sync',{}).catch(()=>{});
+}
+function cutout(img){
+ const k=Math.min(1,900/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);
+ const m=g.getImageData(0,0,w,h),d=m.data,cor=[0,w-1,(h-1)*w,h*w-1];
+ if(cor.filter(p=>d[p*4+3]>200).length>=3){
+  const p0=cor.map(p=>[d[p*4],d[p*4+1],d[p*4+2]]),bg=[0,1,2].map(j=>p0.map(p=>p[j]).sort((a,b)=>a-b)[1]);
+  const green=bg[1]>bg[0]+60&&bg[1]>bg[2]+60,dist=i=>Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2]),lim=green?120:42;
+  const seen=new Uint8Array(w*h),st=[];
+  for(let x=0;x<w;x++)st.push(x,(h-1)*w+x);for(let y=0;y<h;y++)st.push(y*w,y*w+w-1);
+  while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(dist(p*4)>lim)continue;d[p*4+3]=0;const x=p%w;if(x)st.push(p-1);if(x<w-1)st.push(p+1);if(p>=w)st.push(p-w);if(p<w*(h-1))st.push(p+w)}
+  if(green)for(let i=0;i<d.length;i+=4){if(dist(i)<lim*.8)d[i+3]=0;const mx=Math.max(d[i],d[i+2]);if(d[i+1]>mx+18)d[i+1]=mx+18}
+ }
+ let l=w,r=-1,t=h,b=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>60){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=y}
+ if(r-l<20||b-t<20)return null;
+ g.putImageData(m,0,0);const cw=r-l+1,ch=b-t+1,z=Math.min(1,480/cw,640/ch),out=document.createElement('canvas');out.width=Math.round(cw*z);out.height=Math.round(ch*z);
+ const q=out.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,l,t,cw,ch,0,0,out.width,out.height);
+ out.full=cw*ch>w*h*.985&&cor.some(p=>d[p*4+3]>200);return out;
+}
+function editor(){
+ cur={imgs:{}};$('cn').value='';$('cok').checked=false;$('ctag').checked=true;
+ $('imgs').replaceChildren(...POSE.map(([k,n])=>{
+  const l=document.createElement('label'),c=document.createElement('canvas'),i=document.createElement('input');c.width=150;c.height=200;i.type='file';i.accept='image/*';i.id='f-'+k;
+  i.onchange=async()=>{const f=i.files[0];i.value='';if(!f)return;try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const o=cutout(im);URL.revokeObjectURL(u);
+   if(!o){$('imsg').textContent='キャラを見つけられませんでした。背景が透明か、緑一色の絵を入れてください。';return}
+   cur.imgs[k]=o.toDataURL('image/png');const g=c.getContext('2d'),z=Math.min(150/o.width,200/o.height);g.clearRect(0,0,150,200);g.drawImage(o,75-o.width*z/2,200-o.height*z,o.width*z,o.height*z);
+   $('imsg').textContent=o.full?'背景が残っているようです。背景が透明か、緑一色の絵を入れてください。':n.replace('（必須）','')+' を入れました。'}catch{$('imsg').textContent='この絵は読めませんでした。PNGかJPGを入れてください。'}};
+  l.append(c,n,i);return l}));
+}
+$('ch').oninput=()=>$('cho').textContent=Number($('ch').value).toFixed(1)+'m';
+$('ccancel').onclick=()=>{editor();$('ed').open=false};
+$('csave').onclick=async()=>{
+ const name=$('cn').value.trim(),no=!name?'名前を入れてください。':!cur.imgs.stand?'立ち絵を入れてください。':!$('cok').checked?'許可の確認にチェックを入れてください。':'';
+ if(no){$('imsg').textContent=no;return}
+ try{await api('/chars',{id:'c'+Date.now().toString(36),name,role:$('cr').value,h:Number($('ch').value),on:true,tag:$('ctag').checked,imgs:cur.imgs});log(name+' を追加しました');editor();$('imsg').textContent='保存しました。上の一覧の「出す」で試せます。';$('ed').open=false;await loadChars()}catch{$('imsg').textContent='保存できませんでした。絵を小さくして、もう一度試してください。'}
+};
+for(const i of ['gon','gmax','gfx','ghn'])$(i).onchange=()=>{cfg.gauge={on:$('gon').checked,max:Math.min(999999,Math.max(1,Math.floor($('gmax').value)||500)),fx:$('gfx').value,n:hmax($('ghn').value),by:'tap'};gn=Math.min(gn,cfg.gauge.max-1);save();draw()};
+async function upd(post){try{const u=await api('/update',post?{}:undefined);$('uv').textContent='版 '+u.version;$('ut').textContent=u.text;$('un').hidden=!u.ready;$('uc').hidden=!u.on||u.ready;$('ur').hidden=!u.result;$('ur').textContent=u.result+(u.notes?'\n変わったところ：'+u.notes:'')}catch{}}
+$('uc').onclick=()=>{$('ut').textContent='確かめています…';upd(1);setTimeout(upd,2500)};
+let sure=0;$('un').onclick=async()=>{if(!sure){sure=1;$('un').textContent='ゲームが閉じます。もう一度押すと更新';setTimeout(()=>{sure=0;$('un').textContent='今すぐ更新して開き直す'},5000);return}$('ut').textContent='更新しています。窓が閉じて、少しすると新しい版が開きます。';try{await api('/update-now',{})}catch{}};
+upd();setInterval(upd,15000);
+const gkey=()=>[cfg.gauge.on,gn,cfg.gauge.max,rname(['','',cfg.gauge.fx,cfg.gauge.fx==='horde'?{sec:cfg.gauge.n}:{}])];
+editor();
+async function tick(){
+ if(busy)return;busy=true;
+ try{const s=await api('/state');playing=!!s.playing;
+  $('st').textContent=s.error?'ゲームに入れませんでした':!s.ready?'ゲームを待っています':playing?'プレイ中　'+s.floor+'階　'+s.rescued+'/15人':'「はじめる」を押すのを待っています';
+  if(s.picsRev&&s.picsRev!==picRev&&!picBusy){picBusy=true;api('/savepics',{}).then(v=>{setPics(v);draw()}).catch(()=>{}).finally(()=>setTimeout(()=>picBusy=false,3000))}
+  if(s.charError&&!cerr){cerr=1;log('追加キャラを使えません：'+s.charError)}
+  $('info').textContent=s.error?s.error:'死亡 '+(s.dead||0)+'　生還 '+(s.clear||0)+'　合計救助 '+(s.saved||0)+'人　待ち '+(pend.length+(s.queue||0));
+  if(s.ready&&!s.charError&&s.rev!==crev){await api('/sync',{})}
+  if(s.ready){const y=cfg.pry;if(s.pryCfg!==[y.on,y.base,y.rate,y.add,eachKey(y.each)].join('|'))await api('/pry',{On:y.on,Base:y.base,Rate:y.rate,Add:y.add,Each:y.each});if(s.crowdCfg!==cmax(cfg.crowd?.max))await api('/crowd',{Max:cmax(cfg.crowd?.max)});if(!s.keepSet||s.keepOn!==cfg.keep.on)await sendKeep(s.keepSet?-1:cfg.keep.floor);else if(s.keepFloor!==cfg.keep.floor&&(!s.playing||s.phase!=='travel')){cfg.keep.floor=s.keepFloor;save()}drawKeep();const vb=vmax(cfg.sound?.bgm),vs=vmax(cfg.sound?.se);if(s.soundCfg!==vb+'|'+vs)await api('/sound',{BGM:vb,SE:vs});if(s.doorCfg!==cfg.door.max)await api('/door',{Max:cfg.door.max});const k=gkey();if(s.gauge!==k.join('|'))await api('/gauge',{On:k[0],N:k[1],Max:k[2],Label:k[3]})}
+  // こじ開けの最中は、まとめ投げの分も全部すぐ送る。ふだんの化け物は種類ごとに10体までにして、1体ずつ
+  if(!s.mash){const c={};pend=pend.filter(p=>{if(p.ID==='help'||!many(p.ID))return true;p.N=Math.min(p.N,10-(c[p.ID]||0));c[p.ID]=(c[p.ID]||0)+p.N;return p.N>0})}
+  for(let i=0;i<(s.mash?10:1)&&playing&&pend.length&&((s.queue||0)<20||s.mash||pend[0].ID==='help');i++){const p=pend[0],all=!!s.mash||p.ID==='help'||!(p.N>1);if(all)pend.shift();else p.N--;await api('/fx',all?p:{...p,N:1});if(!many(p.ID))break}
+ }catch{$('st').textContent='本体が止まっています';$('info').textContent='窓を全部閉じて、開き直してください'}
+ busy=false;
+}
+api('/cfg').then(c=>{if(c&&Array.isArray(c.rules)&&1)cfg={uid:String(c.uid||''),rules:isOld(c.rules)?DEF():c.rules,gauge:{on:c.gauge?.on!==false,max:c.gauge?.by==='tap'?Math.max(1,Math.floor(c.gauge.max)||500):500,fx:String(c.gauge?.fx||'horde'),n:hmax(c.gauge?.n),by:'tap'},pry:{on:c.pry?.on!==false,base:Math.min(100,Math.max(1,Math.floor(c.pry?.base)||10)),rate:['low','mid','high'].includes(c.pry?.rate)?c.pry.rate:'mid',add:padd(c.pry?.add),each:eachOf(c.pry?.each)},door:{max:dmax(c.door?.max)},crowd:{max:cmax(c.crowd?.max)},keep:{on:c.keep?.on===true,floor:Math.min(999,Math.max(0,Math.floor(c.keep?.floor)||0))},sound:{bgm:vmax(c.sound?.bgm),se:vmax(c.sound?.se)},who:{on:c.who?.on!==false,tag:c.who?.tag!==false,sec:Math.min(15,Math.max(1,Math.floor(c.who?.sec)||4))},board:{...BD(),...(c.board||{})}}}).catch(()=>{}).then(()=>{$('uid').value=cfg.uid;api('/gifts').then(f=>{setGifts(f);draw();if(Date.now()/1000-f.updated>86400)fetchGifts()}).catch(()=>{});drawBoard();drawPry();drawDoor();drawKeep();drawSound();drawWho();api('/pics').then(v=>{setPics(v);draw()}).catch(()=>{});return loadChars().catch(()=>draw())}).then(()=>{setInterval(tick,300);setInterval(poll,300);setInterval(syncBoard,400)});
+</script></body></html>
